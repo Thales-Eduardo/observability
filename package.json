@@ -1,0 +1,22 @@
+{
+  "name": "logs",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/instrumentation-http": "^0.206.0",
+    "@opentelemetry/instrumentation-knex": "^0.51.0",
+    "@opentelemetry/sdk-node": "^0.206.0",
+    "fastify": "^5.6.1",
+    "knex": "^3.1.0",
+    "pg": "^8.16.3"
+  }
+}
