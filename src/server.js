@@ -3,6 +3,7 @@ await initalizeTracing();
 
 import Fastify from "fastify";
 import { connect, seedDb } from "./db.js";
+import { loggerINFO } from "./log.js";
 const PORT = 8080;
 
 const app = Fastify({ logger: true });
@@ -11,6 +12,8 @@ await seedDb(_db);
 
 let counter = 0;
 app.get("/students", async (request, reply) => {
+  loggerINFO("🚀 Aplicação iniciada com OpenTelemetry Logging");
+
   ++counter;
   if (counter === 1) {
     const students = await _db("students").select("*");
@@ -38,6 +41,7 @@ app.get("/students", async (request, reply) => {
     const payload = {
       students,
       message: "this is the best response",
+      attributes: { "log.type": "LogRecord" },
     };
 
     return reply.send(payload);
