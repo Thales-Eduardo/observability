@@ -25,7 +25,7 @@ services:
     container_name: otel-collector
     command: ["--config=/etc/otel-collector-config.yml"]
     volumes:
-      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
+      - ./.docker/otel-collector-config.yml:/etc/otel-collector-config.yml
       - ./logs/api:/var/logs/api
     ports:
       - "1888:1888" # pprof extension
@@ -44,7 +44,7 @@ services:
     volumes:
       - "./logs/api:/logs/api"
       - "./logs/apiconversao:/logs/apiconversao"
-      - "./promtail-config.yml:/etc/promtail/config.yml"
+      - "./.docker/promtail-config.yml:/etc/promtail/config.yml"
     depends_on:
       - loki
     ports:
