@@ -11,7 +11,7 @@ const exporter = new OTLPLogExporter({ url: "http://localhost:4318/v1/logs" });
 const loggerProvider = new LoggerProvider({
   resource: {
     attributes: {
-      service: "students-api",
+      service_name: "students-api",
     },
   },
   processors: [
@@ -29,7 +29,7 @@ export function loggerINFO(mensagem) {
     severityNumber: logsAPI.SeverityNumber.INFO,
     severityText: "INFO",
     body: mensagem,
-    attributes: { "service.name": "students-api" },
+    attributes: { service_name: "students-api" },
   });
 }
 
@@ -38,6 +38,6 @@ export function loggerERRO(mensagem) {
     severityNumber: logsAPI.SeverityNumber.ERROR,
     severityText: "ERROR",
     body: mensagem,
-    attributes: { "service.name": "students-api" },
+    attributes: { service_name: "students-api" },
   });
 }
