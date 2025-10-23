@@ -4,13 +4,53 @@ await initalizeTracing();
 import Fastify from "fastify";
 import { connect, seedDb } from "./db.js";
 import { loggerINFO } from "./log.js";
+import { setupMetrics } from "./metrics.js";
 const PORT = 8080;
 
-const app = Fastify({ logger: true });
+const app = Fastify({ logger: true, disableRequestLogging: true });
 const _db = await connect();
 await seedDb(_db);
 
 let counter = 0;
+
+const {
+  requestCounter,
+  activeRequestsGauge,
+  requestDurationHistogram,
+  nodejs_active_handles_total,
+} = setupMetrics();
+
+// Adicione um hook para capturar as métricas
+app.addHook("onRequest", (request, reply, done) => {
+  activeRequestsGauge.add(1);
+  nodejs_active_handles_total.add(1);
+  request.startTime = process.hrtime.bigint();
+  done();
+});
+
+// Decrementa o contador de requisições ativas
+app.addHook("onResponse", (request, reply, done) => {
+  activeRequestsGauge.add(-1);
+  nodejs_active_handles_total.add(-1);
+
+  if (request.startTime) {
+    const endTime = process.hrtime.bigint();
+    const durationSeconds = Number(endTime - request.startTime) / 1_000_000_000;
+    requestCounter.add(1, {
+      method: request.method,
+      status: reply.statusCode.toString(),
+      route: request.routeOptions.url || "unknown",
+    });
+    requestDurationHistogram.record(durationSeconds, {
+      method: request.method,
+      status: reply.statusCode.toString(),
+      route: request.routeOptions.url || "unknown",
+    });
+  }
+
+  done();
+});
+
 app.get("/students", async (request, reply) => {
   loggerINFO("🚀 Aplicação iniciada com OpenTelemetry Logging");
 
