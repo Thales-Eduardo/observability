@@ -105,8 +105,15 @@ app.post("/trace", async (request, res) => {
 });
 
 app.post("/error", async (request, res) => {
-  await axios.post("http://localhost:8082/error", { data: "data from api A" });
-  return res.send({ message: "Api A!" });
+  try {
+    await axios.post("http://localhost:8082/error", {
+      data: "data from api A",
+    });
+    return res.send({ message: "Api A!" });
+  } catch (error) {
+    console.error("Erro na chamada para API B:", error.message);
+    return res.status(200).send({ message: "Api A, mas API B retornou erro!" });
+  }
 });
 
 const address = await app.listen({ port: PORT });

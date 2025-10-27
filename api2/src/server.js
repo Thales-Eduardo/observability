@@ -2,7 +2,7 @@ import { initalizeTracing } from "./tracing.js";
 await initalizeTracing();
 
 import cors from "@fastify/cors";
-// import axios from "axios";
+import axios from "axios";
 import Fastify from "fastify";
 import { loggerINFO } from "../../api1/src/log.js";
 import { setupMetrics } from "./metrics.js";
@@ -54,13 +54,20 @@ app.addHook("onResponse", (request, reply, done) => {
 app.post("/", async (request, res) => {
   loggerINFO("🚀 recebendo mensagem da api A trace id");
 
-  // await axios.post("http://localhost:8083", { data: "data from api C" });
+  await axios.post("http://localhost:8083", { data: "data from api C" });
   return res.send({ message: "Api B!" });
 });
 
 app.post("/error", async (request, res) => {
-  // await axios.post("http://localhost:8083/error", { data: "data from api C" });
-  return res.send({ message: "Api B!" });
+  try {
+    await axios.post("http://localhost:8083/error", {
+      data: "data from api C",
+    });
+    return res.send({ message: "Api B!" });
+  } catch (error) {
+    console.error("Erro na chamada para API C:", error.message);
+    return res.status(200).send({ message: "Api B, mas API C retornou erro!" });
+  }
 });
 
 const address = await app.listen({ port: PORT });
