@@ -1,6 +1,8 @@
 import { initalizeTracing } from "./tracing.js";
 await initalizeTracing();
 
+import cors from "@fastify/cors";
+import axios from "axios";
 import Fastify from "fastify";
 import { connect, seedDb } from "./db.js";
 import { loggerINFO } from "./log.js";
@@ -8,6 +10,9 @@ import { setupMetrics } from "./metrics.js";
 const PORT = 8080;
 
 const app = Fastify({ logger: true, disableRequestLogging: true });
+await app.register(cors, {
+  origin: "*", // permite qualquer origem
+});
 const _db = await connect();
 await seedDb(_db);
 
@@ -91,6 +96,18 @@ app.get("/students", async (request, reply) => {
   return reply
     .status(401)
     .send({ message: "just responding with a different code!" });
+});
+
+app.post("/trace", async (request, res) => {
+  await axios.post("http://localhost:8082", { data: "data from api A" });
+  loggerINFO("🚀 Enviando dados para a API B trace id");
+
+  return res.send({ message: "Api A!" });
+});
+
+app.post("/error", async (request, res) => {
+  await axios.post("http://localhost:8082/error", { data: "data from api A" });
+  return res.send({ message: "Api A!" });
 });
 
 const address = await app.listen({ port: PORT });
