@@ -24,6 +24,12 @@ scrape_configs:
     scrape_interval: 10s
     metrics_path: "/metrics"
 
+  - job_name: "fastify-app2"
+    static_configs:
+      - targets: ["172.17.0.1:9093"] # Para acessar a app fora do container
+    scrape_interval: 10s
+    metrics_path: "/metrics"
+
   - job_name: "prometheus"
     static_configs:
       - targets: ["localhost:9090"]

@@ -101,7 +101,6 @@ app.get("/students", async (request, reply) => {
 app.post("/trace", async (request, res) => {
   await axios.post("http://localhost:8082", { data: "data from api A" });
   loggerINFO("🚀 Enviando dados para a API B trace id");
-
   return res.send({ message: "Api A!" });
 });
 
